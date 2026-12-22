@@ -1,21 +1,21 @@
 ---
 name: adding-consumer-behavior
-description: Add or change post-registration behavior using the project's composable Consumer<User> pattern.
+description: Agrega o modifica comportamientos posteriores al registro con el patrón Consumer<User> componible del proyecto.
 ---
 
-# Adding post-registration behavior
+# Agregar comportamientos posteriores al registro
 
-Use this workflow when a change adds, removes, or selects an action that runs after a user is registered.
+Sigue este flujo cuando un cambio agregue, quite o seleccione una acción que se ejecuta después de registrar a un usuario.
 
-1. Identify whether the behavior belongs in the default registration flow or is selected by an API request. Keep the choice in the controller only when the request explicitly selects it.
-2. Implement each reusable action as a focused method returning `Consumer<User>` in `service/consumer/UserConsumers`. Follow the existing Spring component and logging conventions.
-3. Compose selected actions with `andThen()` at the selection point, preserving the required order. Use the existing default pipeline in `UserServiceImpl` for actions that should always run; do not make that implementation decide client-specific behavior.
-4. Pass custom behavior through `UserService.register(request, consumer)`. Keep registration and storage in the service implementation, and execute the provided consumer as the existing contract requires.
-5. Add focused tests that verify the action is invoked and, where relevant, that chained actions run in order. Follow `UserServiceImplTest` by capturing effects in a list rather than introducing unnecessary mocks.
-6. Run `mvn test` and report any failure clearly.
+1. Determina si el comportamiento pertenece al flujo de registro predeterminado o si lo selecciona una solicitud de la API. Mantén la selección en el controlador solo cuando la solicitud la indique explícitamente.
+2. Implementa cada acción reutilizable como un método específico que devuelva `Consumer<User>` en `service/consumer/UserConsumers`. Sigue las convenciones existentes de componentes Spring y registro de eventos.
+3. Compón las acciones seleccionadas con `andThen()` en el punto donde se eligen y conserva el orden requerido. Usa el flujo predeterminado existente en `UserServiceImpl` para las acciones que siempre deben ejecutarse; no hagas que esa implementación decida comportamientos específicos del cliente.
+4. Pasa el comportamiento personalizado mediante `UserService.register(request, consumer)`. Mantén el registro y el almacenamiento en la implementación del servicio, y ejecuta el consumer recibido según el contrato existente.
+5. Agrega pruebas específicas que verifiquen que se invoque la acción y, cuando corresponda, que las acciones encadenadas se ejecuten en orden. Sigue `UserServiceImplTest`: captura los efectos en una lista en lugar de introducir mocks innecesarios.
+6. Ejecuta `mvn test` e informa claramente de cualquier error.
 
-## Project-specific cautions
+## Consideraciones específicas del proyecto
 
-- The current audit, email, metrics, and push consumers only write log messages; they are illustrative and are not external integrations.
-- Consumers run synchronously, after the user is stored. If a consumer throws, the registration call currently fails even though the in-memory user has already been saved. Do not change this behavior accidentally.
-- Do not add a new endpoint or dependency unless the request requires it.
+- Los consumers actuales de auditoría, correo, métricas y notificaciones push solo escriben mensajes en el registro; son ejemplos, no integraciones externas.
+- Los consumers se ejecutan de forma síncrona después de guardar al usuario. Si uno lanza una excepción, la llamada de registro falla aunque el usuario ya se haya guardado en memoria. No cambies este comportamiento accidentalmente.
+- No agregues endpoints ni dependencias salvo que la solicitud lo requiera.

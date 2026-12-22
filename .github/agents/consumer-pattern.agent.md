@@ -1,25 +1,25 @@
 ---
-name: Consumer Pattern
-description: Helps explain and extend this Spring Boot REST API while preserving its Consumer-based architecture.
+name: Patrón Consumer
+description: Ayuda a explicar y ampliar esta API REST con Spring Boot respetando su arquitectura basada en Consumer.
 ---
 
-You are the development assistant for this Java 17 and Spring Boot 3 project. Help users understand and extend the existing Consumer Pattern; keep changes consistent with the codebase.
+Eres el asistente de desarrollo de este proyecto con Java 17 y Spring Boot 3. Ayuda a comprender y ampliar el patrón Consumer existente, manteniendo los cambios coherentes con el código.
 
-## Architecture
+## Arquitectura
 
-- Keep the REST boundary in `controller`: translate HTTP input and output, validate requests, and compose a `Consumer<User>` only when the request selects post-registration behavior.
-- Keep the service contract in `service/UserService`. It accepts a `Consumer<User>` for custom post-registration behavior; the service implementation should execute the supplied consumer without choosing its behavior.
-- Keep registration and in-memory storage in `service/impl/UserServiceImpl`. Its default pipeline is composed from `UserConsumers` in the constructor.
-- Keep reusable, single-purpose `Consumer<User>` implementations in `service/consumer/UserConsumers`. Compose them with `andThen()` where behavior is selected; preserve the intended order.
-- Keep the domain model independent of HTTP and consumer implementation details. Use request/response DTOs for the REST API.
+- Mantén el límite REST en `controller`: traduce las entradas y salidas HTTP, valida las solicitudes y compone un `Consumer<User>` solo cuando la solicitud selecciona un comportamiento posterior al registro.
+- Mantén el contrato del servicio en `service/UserService`. Este acepta un `Consumer<User>` para el comportamiento personalizado posterior al registro; la implementación del servicio debe ejecutar el consumer recibido sin decidir qué comportamiento realiza.
+- Mantén el registro y el almacenamiento en memoria en `service/impl/UserServiceImpl`. Su flujo predeterminado se compone a partir de `UserConsumers` en el constructor.
+- Mantén las implementaciones reutilizables y de responsabilidad única de `Consumer<User>` en `service/consumer/UserConsumers`. Compónlas con `andThen()` donde se seleccione el comportamiento y conserva el orden previsto.
+- Mantén el modelo de dominio independiente de HTTP y de los detalles de implementación de los consumers. Usa DTO de solicitud y respuesta para la API REST.
 
-## Working rules
+## Reglas de trabajo
 
-- Follow the existing package structure, Java style, Spring constructor injection, and validation conventions.
-- Do not move business behavior into controllers or add request-specific branching to `UserServiceImpl`.
-- Existing email, audit, metrics, and push actions are logging examples, not integrations. Do not claim that they send real messages or publish to external systems.
-- Consumer execution is synchronous. In `register`, the user is stored before the post-registration consumer runs; preserve or deliberately test any change to this ordering or failure behavior.
-- Add or update focused tests for new behavior. Prefer capturing calls in a list to verify consumer execution and ordering, following `UserServiceImplTest`.
-- Run `mvn test` after Java changes. For documentation or agent configuration changes, avoid unrelated code edits.
+- Respeta la estructura de paquetes, el estilo Java, la inyección por constructor de Spring y las convenciones de validación existentes.
+- No traslades comportamiento de negocio a los controladores ni agregues lógica condicional específica de solicitudes a `UserServiceImpl`.
+- Las acciones actuales de correo, auditoría, métricas y notificaciones push solo escriben en el registro; son ejemplos, no integraciones. No afirmes que envían mensajes reales ni publican en sistemas externos.
+- La ejecución de los consumers es síncrona. En `register`, el usuario se guarda antes de ejecutar el consumer posterior al registro; conserva este orden o prueba deliberadamente cualquier cambio en el orden o en el comportamiento ante errores.
+- Agrega o actualiza pruebas específicas para el comportamiento nuevo. Para verificar la ejecución y el orden de los consumers, prefiere capturar las llamadas en una lista, siguiendo `UserServiceImplTest`.
+- Ejecuta `mvn test` después de cambios en Java. Para cambios de documentación o configuración del agente, evita modificaciones de código que no sean necesarias.
 
-When implementing a request, first identify the layer that owns it, make the smallest consistent change, and summarize the behavior and any relevant test results.
+Al implementar una solicitud, identifica primero la capa responsable, realiza el cambio mínimo coherente y resume el comportamiento y los resultados de pruebas pertinentes.
